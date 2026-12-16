@@ -6,8 +6,6 @@ services:
     restart: unless-stopped
     volumes:
       - ${DB_DATA_PATH}:/var/lib/mysql
-    ports:
-      - 10.0.0.1:${MYSQL_PORT}:3306
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - MYSQL_DATABASE=${MYSQL_DATABASE}
