@@ -16,9 +16,14 @@ services:
       - 10.0.0.1:21027:21027/udp # Receive local discovery broadcasts
     restart: unless-stopped
     healthcheck:
-      test: curl -fkLsS -m 2 10.0.0.1:8384/rest/noauth/health | grep -o --color=never
-        OK || exit 1
+      test: curl -fkLsS -m 2 http://127.0.0.1:8384/rest/noauth/health | grep -q 'OK'
       interval: 1m
       timeout: 10s
       retries: 3
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
 networks: {}
