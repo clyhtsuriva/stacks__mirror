@@ -1,0 +1,45 @@
+---
+services:
+  anubis:
+    image: ghcr.io/techarohq/anubis@sha256:5fcbce70ee6168be5b226d19bec90111d0acd0daf13028fa06b044cf3ebbbd5f
+    restart: unless-stopped
+
+    environment:
+      BIND: ":8086"
+      METRICS_BIND: ":9090"
+      TARGET: "http://192.168.32.1:8923"
+      SERVE_ROBOTS_TXT: "false"
+      REDIRECT_DOMAINS: "git.adjutor.xyz"
+      OG_PASSTHROUGH: "false"
+      ED25519_PRIVATE_KEY_HEX: "${ED25519_PRIVATE_KEY_HEX:?Signing key missing}"
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+    healthcheck:
+      test: ["CMD", "anubis", "--healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+    ports:
+      - "127.0.0.1:8086:8086"
+
+    networks:
+      default:
+        ipv4_address: 192.168.32.10
+
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  default:
+    external: true
+    name: anubis-nginx_default
