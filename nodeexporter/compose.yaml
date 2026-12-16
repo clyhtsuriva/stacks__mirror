@@ -2,13 +2,21 @@
 services:
   node_exporter:
     image: quay.io/prometheus/node-exporter:v1.8.2
-    ports:
-      - 10.0.0.1:9100:9100
+    #    ports:
+    #      - 10.0.0.1:9100:9100
     container_name: node_exporter
-    command: --path.rootfs=/host
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=10.0.0.1:9100
+    network_mode: host
     pid: host
     restart: unless-stopped
     volumes:
       - /:/host:ro,rslave
-networks: {}
+
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
 ...
