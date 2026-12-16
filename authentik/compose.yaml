@@ -1,5 +1,6 @@
 ---
 services:
+
   postgresql:
     image: docker.io/library/postgres:16-alpine
     restart: unless-stopped
@@ -19,33 +20,28 @@ services:
       POSTGRES_DB: ${PG_DB:-authentik}
     env_file:
       - .env
-  redis:
-    image: docker.io/library/redis:alpine
-    command: --save 60 1 --loglevel warning
-    restart: unless-stopped
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - redis-cli ping | grep PONG
-      start_period: 20s
-      interval: 30s
-      retries: 5
-      timeout: 3s
-    volumes:
-      - redis:/data
+    user: "70:70"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /run/postgresql:rw,nosuid,nodev,noexec,size=16m,uid=70,gid=70,mode=3775
+      - /tmp:rw,nosuid,nodev,noexec,size=128m,mode=1777
+
   server:
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2024.10.2}
     restart: unless-stopped
     command: server
     environment:
-      AUTHENTIK_REDIS__HOST: redis
       AUTHENTIK_POSTGRESQL__HOST: postgresql
       AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
       AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
       AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS}
     volumes:
       - ./media:/media
-      - ./custom-templates:/templates
+      - ./custom-templates:/templates:ro
     env_file:
       - .env
     ports:
@@ -54,13 +50,19 @@ services:
       - 10.0.0.1:9300:9300
     depends_on:
       - postgresql
-      - redis
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=256m,mode=1777
+
   worker:
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.6.1}
     restart: unless-stopped
     command: worker
     environment:
-      AUTHENTIK_REDIS__HOST: redis
       AUTHENTIK_POSTGRESQL__HOST: postgresql
       AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
       AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
@@ -71,21 +73,26 @@ services:
     # Removing `user: root` also prevents the worker from fixing the permissions
     # on the mounted folders, so when removing this make sure the folders have the correct UID/GID
     # (1000:1000 by default)
-    user: root
+    #    user: root
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      #      - /var/run/docker.sock:/var/run/docker.sock
       - ./media:/media
-      - ./certs:/certs
-      - ./custom-templates:/templates
+      - ./certs:/certs:ro
+      - ./custom-templates:/templates:ro
     env_file:
       - .env
     depends_on:
       - postgresql
-      - redis
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=256m,mode=1777
+
 volumes:
   database:
-    driver: local
-  redis:
     driver: local
 networks: {}
 ...
