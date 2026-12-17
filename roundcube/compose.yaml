@@ -11,7 +11,9 @@ services:
       - MYSQL_DATABASE=${MYSQL_DATABASE}
 
   roundcubemail:
-    image: roundcube/roundcubemail:1.6.9-apache
+    # image: roundcube/roundcubemail:1.7.7-apache
+    image: local/roundcubemail:1.7.7-html5-fix
+    build: ./image
     container_name: roundcubemail
     restart: unless-stopped
     depends_on:
