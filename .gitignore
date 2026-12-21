@@ -1,17 +1,30 @@
 # Ignore everything by default
 *
 
-# Allow directories, to track under folders
+# Allow directory traversal
 !*/
 
-# Explicitly allow compose.yaml and dotfiles
+# Version-controlled configuration
+!/.gitignore
 !compose.yaml
-!.*
+!/roundcube/image/Dockerfile
 
-# Ignore specific directories
-privatebin/privatebin-data/
-roundcube/www/
-immich-app/library
-
-# Ignore .env explicitly
+# Secrets
 .env
+.env.*
+!.env.template
+.ssh/
+*.key
+*.pem
+
+# Persistent application data
+/ampache/
+/immich-app/library/
+/immich-app/postgres/
+/immich-app/redis-data/
+/privatebin/privatebin-data/
+/roundcube/www/
+/roundcube/db/
+
+# Independent Git repositories
+/fmhy/
