@@ -3,6 +3,21 @@ services:
   docuseal:
     container_name: docuseal
     image: docuseal/docuseal:3.4.3
+    user: "2000:2000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=256m,mode=1777
+      - /app/tmp:rw,nosuid,nodev,noexec,size=256m,uid=2000,gid=2000,mode=0750
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     ports:
       - 10.0.0.1:3030:3000
     volumes:
