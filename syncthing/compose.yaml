@@ -10,6 +10,7 @@ services:
       - /data/Synck:/var/syncthing
       - /data/music:/var/syncthing/music
       - /var/backups/vaultwarden:/backups/vaultwarden:ro
+      - /var/backups/ampache:/backups/ampache:ro
     ports:
       - 10.0.0.1:8384:8384 # Web UI
       - 10.0.0.1:22000:22000/tcp # TCP file transfers
